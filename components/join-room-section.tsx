@@ -4,15 +4,27 @@ import { useState } from "react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Link2 } from "lucide-react"
+import { Link2, Loader2 } from "lucide-react"
+import { useRoomStore } from "@/store/useRoomStore"
+import { toast } from "sonner"
 
 export function JoinRoomSection() {
   const [inviteCode, setInviteCode] = useState("")
+  const [isLoading, setIsLoading] = useState(false)
+  const joinRoom = useRoomStore((state) => state.joinRoom)
 
-  const handleJoin = () => {
+  const handleJoin = async () => {
     if (inviteCode.trim()) {
-      console.log("Joining room with code:", inviteCode)
-      // Handle join logic here
+      setIsLoading(true)
+      try {
+        await joinRoom(inviteCode.trim())
+        toast.success("Successfully joined the room")
+        setInviteCode("")
+      } catch (error: any) {
+        toast.error(error.response?.data?.message || "Failed to join room")
+      } finally {
+        setIsLoading(false)
+      }
     }
   }
 
@@ -27,7 +39,9 @@ export function JoinRoomSection() {
               <Link2 className="w-5 h-5 text-primary" />
               Join with Invite Code
             </h3>
-            <p className="text-sm text-muted-foreground">Enter a room code to join an existing collaboration space</p>
+            <p className="text-sm text-muted-foreground">
+              Enter a room code to join an existing collaboration space
+            </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3">
             <Input
@@ -36,9 +50,18 @@ export function JoinRoomSection() {
               onChange={(e) => setInviteCode(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleJoin()}
               className="flex-1"
+              disabled={isLoading}
             />
-            <Button onClick={handleJoin} className="gap-2 sm:w-auto">
-              <Link2 className="w-4 h-4" />
+            <Button
+              onClick={handleJoin}
+              className="gap-2 sm:w-auto"
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Link2 className="w-4 h-4" />
+              )}
               Join Room
             </Button>
           </div>

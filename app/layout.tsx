@@ -31,6 +31,10 @@ export const metadata: Metadata = {
   },
 }
 
+import { GoogleAuthProviderWrapper } from "@/components/auth/GoogleAuthProviderWrapper"
+
+// ... (existing imports)
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -39,9 +43,15 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`font-sans antialiased`}>
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-          {children}
-        </ThemeProvider>
+        <GoogleAuthProviderWrapper clientId={process.env.GOOGLE_CLIENT_ID}>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="light"
+            enableSystem={false}
+          >
+            {children}
+          </ThemeProvider>
+        </GoogleAuthProviderWrapper>
         <Analytics />
       </body>
     </html>

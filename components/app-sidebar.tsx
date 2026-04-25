@@ -1,6 +1,12 @@
 "use client"
 
-import { LayoutGrid, Settings, PlusCircle, Layers, ChevronLeft } from "lucide-react"
+import {
+  LayoutGrid,
+  Settings,
+  PlusCircle,
+  Layers,
+  ChevronLeft,
+} from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
@@ -16,6 +22,8 @@ import {
 } from "@/components/ui/sidebar"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
+import { useAuthStore } from "@/store/useAuthStore"
+import { CreateRoomDialog } from "@/components/create-room-dialog"
 
 const menuItems = [
   {
@@ -31,6 +39,8 @@ const menuItems = [
 ]
 
 export function AppSidebar() {
+  const { user } = useAuthStore()
+
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b border-sidebar-border px-6 py-4">
@@ -39,7 +49,9 @@ export function AppSidebar() {
             <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
               <Layers className="w-5 h-5 text-primary" />
             </div>
-            <span className="text-lg font-semibold text-sidebar-foreground">Canvas</span>
+            <span className="text-lg font-semibold text-sidebar-foreground">
+              Canvas
+            </span>
           </div>
           <SidebarTrigger className="-mr-2">
             <ChevronLeft className="w-4 h-4" />
@@ -53,17 +65,22 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <div className="flex items-center gap-3 px-6 py-4">
               <Avatar className="w-10 h-10">
-                <AvatarImage src="/placeholder.svg?height=40&width=40" />
-                <AvatarFallback className="bg-primary/10 text-primary">JD</AvatarFallback>
+                <AvatarImage src={user?.avatarUrl} />
+                <AvatarFallback className="bg-primary/10 text-primary">
+                  {user?.name?.charAt(0) || "U"}
+                </AvatarFallback>
               </Avatar>
               <div className="flex flex-col">
-                <span className="text-sm font-medium text-sidebar-foreground">John Doe</span>
-                <span className="text-xs text-muted-foreground">john@example.com</span>
+                <span className="text-sm font-medium text-sidebar-foreground">
+                  {user?.name || "Guest"}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {user?.email || "No email"}
+                </span>
               </div>
             </div>
           </SidebarGroupContent>
         </SidebarGroup>
-
         {/* Navigation */}
         <SidebarGroup>
           <SidebarGroupLabel>Navigation</SidebarGroupLabel>
@@ -87,17 +104,16 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarGroupContent>
             <div className="px-4">
-              <Button className="w-full justify-start gap-2" size="default">
-                <PlusCircle className="w-4 h-4" />
-                Create New Canvas
-              </Button>
+              <CreateRoomDialog />
             </div>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
 
       <SidebarFooter className="border-t border-sidebar-border p-4">
-        <p className="text-xs text-muted-foreground text-center">© 2025 Canvas Collaboration</p>
+        <p className="text-xs text-muted-foreground text-center">
+          © 2025 Canvil
+        </p>
       </SidebarFooter>
     </Sidebar>
   )
